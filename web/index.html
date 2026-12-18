@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Risk Checklist Generator</title>
+  <meta name="description" content="Build risk and control checklists from curated templates, with framework references, test steps and example audit evidence.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/js/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" data-link aria-label="Risk Checklist Generator home">
+      <img src="/favicon.svg" alt="" width="22" height="22">
+      <span>Risk Checklist Generator</span>
+    </a>
+    <nav class="nav" aria-label="Pages">
+      <a href="/domain-checklist" data-link data-page="domain">Domain checklist</a>
+      <a href="/template-builder" data-link data-page="builder">Template builder</a>
+    </nav>
+  </header>
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Checklist settings"></aside>
+    <main class="main" id="main">
+      <p class="muted">Loading templates…</p>
+      <noscript><p>This app needs JavaScript to build checklists.</p></noscript>
+    </main>
+  </div>
+  <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+</body>
+</html>

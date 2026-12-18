@@ -1,0 +1,14 @@
+{
+  "name": "risk-checklist-generator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Risk and control checklists from curated templates, as a static site.",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/build.mjs && node scripts/serve.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

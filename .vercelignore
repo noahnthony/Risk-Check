@@ -1,0 +1,9 @@
+# The Streamlit version of the app is not deployed to Vercel: the static site in web/ is.
+# Keeping the Python files out stops Vercel from treating the project as a Python app.
+*.py
+requirements.txt
+.streamlit/
+.claude/
+.venv/
+__pycache__/
+dist/

@@ -4,7 +4,12 @@
 
 **Live demo:** <https://risk-checklist-generator.streamlit.app>
 
-A Streamlit app that builds risk and control checklists from curated templates. It has two pages:
+An app that builds risk and control checklists from curated templates. It comes in two interchangeable versions that read the same JSON templates in `data/`:
+
+- a **static web app** (`web/`) that runs entirely in the browser and deploys to Vercel or any static host, and
+- the original **Streamlit app** (`app.py`), used for the Streamlit Community Cloud demo.
+
+Both have two pages:
 
 - **Domain checklist** (default): pick a risk domain and, optionally, a framework, and the app generates a structured control checklist with framework references and example audit evidence.
 - **Template builder**: combine project risk templates, then track and export the checklist.
@@ -29,6 +34,31 @@ A Streamlit app that builds risk and control checklists from curated templates. 
 
 ## Getting started
 
+### Static web app (Vercel)
+
+Requires Node.js 18 or later. There are no dependencies to install.
+
+```bash
+npm start
+```
+
+This builds the site into `dist/` and serves it at <http://localhost:3000>. `npm run build` only builds it.
+
+The build copies `web/` into `dist/`, checks every template in `data/` and bundles them into `dist/data/templates.json`. A malformed template fails the build, so a broken template never reaches a deployment. Nothing is sent to a server: checklists are built, edited and exported (Markdown, CSV and Excel) in the browser.
+
+### Deploying to Vercel
+
+Import the repository in Vercel (or run `vercel` from the repository root) and keep the default settings. `vercel.json` sets everything up:
+
+- **Build command:** `npm run build`
+- **Output directory:** `dist`
+- **Framework preset:** none (a plain static site, with no serverless functions)
+- **Routes:** `/domain-checklist` and `/template-builder` serve the app, and `/` opens the domain checklist.
+
+`.vercelignore` leaves the Streamlit files out of the upload so that Vercel doesn't try to deploy the project as a Python app. Streamlit itself can't run on Vercel, because it needs a long-running server with a WebSocket connection, which Vercel's serverless functions don't provide.
+
+### Streamlit app
+
 Requires Python 3.10 or later.
 
 ```bash
@@ -44,10 +74,22 @@ The app opens at <http://localhost:8501>.
 
 ```
 risk-checklist-generator/
-├── app.py                  # Entry point and page navigation
-├── domain_checklist.py     # Domain checklist page
-├── template_builder.py     # Template builder page
-├── ui.py                   # Shared UI copy (customisation note, download toasts)
+├── web/                    # Static web app (deployed to Vercel)
+│   ├── index.html
+│   ├── styles.css
+│   └── js/
+│       ├── logic.js        # Control selection, checklist building and exports (no DOM)
+│       └── app.js          # Both pages, routing and downloads
+├── scripts/
+│   ├── build.mjs           # Validates data/ and builds the site into dist/
+│   └── serve.mjs           # Local server with the same routes as vercel.json
+├── package.json            # npm run build / npm start
+├── vercel.json             # Vercel build settings and routes
+├── .vercelignore           # Keeps the Streamlit files out of Vercel deployments
+├── app.py                  # Streamlit entry point and page navigation
+├── domain_checklist.py     # Streamlit domain checklist page
+├── template_builder.py     # Streamlit template builder page
+├── ui.py                   # Streamlit shared UI copy (customisation note, download toasts)
 ├── data/                   # Template builder templates (one JSON file per template)
 │   ├── domains/            # Domain checklist templates (one JSON file per domain)
 │   ├── business_continuity.json
@@ -62,7 +104,7 @@ risk-checklist-generator/
 
 ## Adding a template builder template
 
-Create a new `.json` file in `data/`. It is picked up automatically the next time the app starts (or after clearing the cache from the app menu).
+Create a new `.json` file in `data/`. The Streamlit app picks it up the next time it starts (or after clearing the cache from the app menu). The web app picks it up on the next build or deploy.
 
 ```json
 {
@@ -95,7 +137,7 @@ Template names must be unique; item IDs should be unique within the app.
 
 ## Editing a domain template
 
-Domain templates live in `data/domains/` and are listed in `DOMAINS` in `domain_checklist.py`. Each control has this shape:
+Domain templates live in `data/domains/` and are listed in `DOMAINS` in `domain_checklist.py` and in `web/js/logic.js`. To add a domain, add it to both lists. Each control has this shape:
 
 ```json
 {
@@ -122,6 +164,6 @@ Each category has a short `code` (e.g. `AC`), a `name` and an `objective`, and c
 | `frequency` | `Continuous`, `Per event`, `Daily`, `Weekly`, `Monthly`, `Quarterly`, `Semi-annual`, `Annual` |
 | `refs` | Keys from `NIST CSF`, `ISO 27001`, `SOC 2`, `HIPAA`. Leave a framework out when there is no direct mapping. |
 
-Keep 50 controls and at most 10 categories per domain, so every slider value can be met with each category represented. Avoid semicolons in evidence text, because the CSV export joins evidence items with `; `. Template edits are picked up on the next run without restarting the app.
+Keep 50 controls and at most 10 categories per domain, so every slider value can be met with each category represented. Avoid semicolons in evidence text, because the CSV export joins evidence items with `; `. In the Streamlit app, template edits are picked up on the next run without a restart. The web app picks them up on the next build.
 
 Framework references are a starting point for mapping, not an authoritative crosswalk. Review them against the current framework text before relying on them for an audit.
